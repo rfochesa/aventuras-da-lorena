@@ -64,18 +64,18 @@ confere('loja aberta', await pagina('!!document.querySelector("dialog")'));
 await voltar();
 confere('voltar fecha a loja e fica na fazenda', (await ate(async () => (await pagina('!!document.querySelector("dialog")')) === false, 15)) && (await fazenda()) && naFrente());
 
-for (const [i, nome] of ['captura', 'masterchef', 'quiz'].entries()) {
+const atracao = async (i, nome) => {
   await pagina(`document.querySelectorAll(".atracao")[${i}].click()`);
-  const entrou = await ate(async () => !(await fazenda()), 20); await zzz(5); foto(`${4 + i}-${nome}`);
+  const entrou = await ate(async () => (await fazenda()) === false, 25); await zzz(4); foto(`${4 + i}-${nome}`);
   confere(`${nome} abre`, entrou);
-  if (i === 2) { // sair pelo botão da tela não pode atrapalhar o voltar depois
-    await pagina('document.querySelector(".voltar").click()'); await zzz(3);
-    confere('botão Fazenda da tela funciona', await ate(fazenda, 15));
-    await pagina('document.querySelectorAll(".atracao")[2].click()'); await ate(async () => !(await fazenda()), 20); await zzz(3);
-  }
-  await voltar();
-  confere(`voltar sai de ${nome} para a fazenda`, (await ate(fazenda, 20)) && naFrente());
-}
+};
+const sair = async (nome) => { await voltar(); confere(`voltar sai de ${nome} para a fazenda`, (await ate(fazenda, 20)) && naFrente()); };
+await atracao(1, 'masterchef'); await sair('masterchef');
+await atracao(2, 'quiz');
+// Sair pelo botão da tela não pode atrapalhar o voltar depois.
+await pagina('document.querySelector(".voltar").click()');
+confere('botão Fazenda da tela funciona', await ate(fazenda, 15));
+await zzz(2); await atracao(2, 'quiz'); await sair('quiz');
 await voltar();
 confere('voltar na fazenda sai do jogo', !naFrente());
 abrir(); await zzz(2);
@@ -90,4 +90,8 @@ confere(`sem erros no jogo ${erros.join(' | ')}`, !erros.length);
 fechando = true; adb('install', '-r', FINAL); sh(`am force-stop ${ID}`); abrir(); await zzz(12); foto('7-versao-final');
 confere('versão final abre', naFrente());
 sh('input keyevent HOME'); sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); abrir(); await zzz(6); foto('8-deitado');
+// A Captura vem por último: nos Androids 15 e 16 o emulador do GitHub, desenhando sem placa de vídeo, cai inteiro nela.
+sh('settings put system user_rotation 0'); fechando = true; adb('install', '-r', APK);
+await reabrir(); await pagina('document.querySelector(".jogar").click()'); await zzz(3);
+await atracao(0, 'captura'); await sair('captura');
 process.exit(falhas ? 1 : 0);

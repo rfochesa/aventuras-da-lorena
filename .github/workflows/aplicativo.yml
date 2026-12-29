@@ -61,6 +61,8 @@ jobs:
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: adb shell wm size 540x1200 && adb shell wm density 210 && node android/teste/celular.mjs apk/teste.apk apk/final-teste.apk fotos
       - if: always()
+        run: sudo dmesg | tail -15; free -m
+      - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'fotos-${{ matrix.api }}-${{ matrix.gpu }}', path: fotos }
 
