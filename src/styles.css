@@ -106,6 +106,25 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .solto .vapor { color: rgb(255 255 255 / .85); font-size: 34px; }
 @media (max-height: 700px) and (max-width: 559px) { .cozinha { gap: 7px; padding-top: 9px; } .prato { min-height: 72px; } .prato img { height: 64px; } .ingrediente { min-height: 78px; } .ingrediente img { height: 46px; } .confirmar { min-height: 54px; } .cozinha h2 { font-size: 22px; } .juri img { height: 50px; } .medalha { width: 88px; height: 88px; } .medalha b { font-size: 38px; } .medalha small { font-size: 12px; } .cozinha:has(.lado) .juri { display: none; } }
 
+/* Quiz */
+.quiz { background: linear-gradient(#5a28b8, #3d1690); border-top-color: #ffb52e; box-shadow: 0 -3px 0 var(--tinta); }
+.luzes { display: grid; grid-template-columns: repeat(10, 1fr); justify-items: center; margin-top: -2px; } .luzes i { width: 15px; height: 15px; border-radius: 50%; background: #2a0f66; border: 2px solid #ffb52e; } .luzes .acesa { background: #fff3a8; box-shadow: 0 0 9px 3px #ffc531; } .luzes .agora { background: #ff7ac0; animation: ponto 1.4s infinite; }
+.pergunta { min-height: 74px; display: grid; place-content: center; padding: 9px 14px 6px; border-radius: 20px; background: #fff6e2; border: 3px solid #ffb52e; font: 800 23px/1.16 var(--titulo); text-align: center; text-wrap: balance; }
+.respostas { display: grid; gap: 8px; }
+.resposta { min-height: 62px; display: grid; grid-template-columns: 48px 1fr 34px; align-items: center; gap: 10px; padding: 5px 10px 5px 7px; border-radius: 32px; background: #fff6e2; border: 3px solid var(--tinta); box-shadow: 0 4px 0 #22094f; text-align: left; font: 700 22px/1.1 var(--titulo); }
+.resposta > b { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; padding-top: 4px; color: #fff; font: 800 27px/1 var(--titulo); background: #dd2450; } .resposta:nth-child(2) > b { background: #1673d1; } .resposta:nth-child(3) > b { background: #2f8a2c; }
+.resposta .icone { opacity: 0; width: 34px; height: 34px; border-radius: 50%; background: #2f8a3c; color: #fff; display: grid; place-items: center; } .resposta .icone svg { width: 24px; height: 24px; }
+.resposta[aria-pressed="true"] { background: #ffd84f; outline: 4px solid #fff; outline-offset: -1px; }
+.resposta.certa { background: #c9f0ae; outline: 4px solid #6fe05a; } .resposta.certa .icone { opacity: 1; } .resposta.outra { background: #f1c9b8; } .resposta.fora { opacity: .28; box-shadow: none; } .resposta:disabled { color: inherit; }
+.ajudas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ajuda { position: relative; min-height: 64px; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 5px; padding: 3px 2px; border-radius: 20px; background: #ffc531; border: 3px solid var(--tinta); box-shadow: 0 4px 0 #22094f; font: 800 20px/1.05 var(--titulo); } .ajuda img { width: 36px; height: 48px; object-fit: contain; }
+.ajuda i { position: absolute; top: -8px; right: -3px; min-width: 28px; height: 28px; padding: 3px 5px 0; border-radius: 14px; background: #e0218f; color: #fff; border: 2px solid #fff; font: 800 17px/1.15 var(--titulo); text-align: center; } .ajuda:disabled { opacity: .45; }
+.quiz .confirmar { min-height: 60px; font-size: 25px; } .quiz .fala { color: #fff; text-align: center; font-size: 20px; line-height: 1.25; } .quiz .fala b { display: block; font: 800 27px/1.15 var(--titulo); color: #ffd84f; }
+.quiz .dita { background: #fff6e2; border-radius: 18px; border: 3px solid #ffc531; padding: 6px 12px; font-size: 19px; line-height: 1.2; text-align: center; } .quiz .dita b { color: #8a5200; }
+.fatia.coroa { width: 44px; height: 44px; object-position: 50% 0; }
+.solto .riso { color: #fff; font: 800 23px/1 var(--titulo); text-shadow: 0 2px 0 #22094f, 0 0 5px #22094f; } .solto .brilho { color: #ffe36a; font-size: 30px; text-shadow: 0 0 8px #ffb000; }
+@media (max-height: 700px) and (max-width: 559px) { .quiz { gap: 6px; } .pergunta { min-height: 58px; font-size: 20px; padding: 6px 10px 3px; } .respostas { gap: 6px; } .resposta { min-height: 50px; padding-block: 2px; font-size: 20px; } .resposta > b { width: 40px; height: 40px; font-size: 24px; } .ajuda { min-height: 50px; font-size: 18px; gap: 3px; } .ajuda img { width: 28px; height: 40px; } .quiz .confirmar { min-height: 50px; font-size: 22px; } }
+
 /* Balões */
 .baloes { position: absolute; inset: 0; overflow: hidden; }
 .balao, .solto { position: absolute; left: 0; top: 0; will-change: transform; }
@@ -115,6 +134,8 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 .balao { translate: -50% calc(-100% - 12px); background: #fff; border: 3px solid var(--tinta); border-radius: 20px; padding: 9px 0; animation: surge .25s cubic-bezier(.3, 1.6, .5, 1); }
 .balao strong { font: 700 17px/1.2 var(--titulo); color: #b32a1e; }
 .balao::after { content: ''; position: absolute; left: calc(50% + clamp(-90px, var(--ponta), 90px)); bottom: -11px; width: 16px; height: 16px; margin-left: -8px; background: #fff; border: solid var(--tinta); border-width: 0 3px 3px 0; rotate: 45deg; }
+.balao { z-index: 2; }
+.balao.abaixo { translate: -50% 12px; } .balao.abaixo::after { bottom: auto; top: -11px; rotate: 225deg; }
 @keyframes surge { from { scale: .5; opacity: 0; } }
 .solto i { display: block; font: 800 34px/1 var(--titulo); animation: sobe 1.9s ease-out both; }
 .coracao { color: #f0386b; -webkit-text-stroke: 5px #fff; paint-order: stroke fill; } .zzz { color: #fff; -webkit-text-stroke: 5px var(--tinta); paint-order: stroke fill; }
@@ -147,7 +168,9 @@ h2 { font: 800 30px/1.05 var(--titulo); text-wrap: balance; }
   .rodape { padding-inline: 20px; padding-bottom: 20px; }
 }
 @media (min-width: 1000px) { .atracao b { font-size: 24px; } .atracao small { font-size: 18px; } .dica { font-size: 20px; } }
+@media (min-width: 900px) and (min-height: 521px) { .quiz { max-width: 1040px; } .quiz .respostas { grid-template-columns: repeat(3, 1fr); } .quiz .confirmar { max-width: 460px; margin: 0 auto; } }
 @media (max-height: 520px) and (min-width: 560px) {
+  .quiz .luzes { display: none; } .pergunta { min-height: 0; font-size: 20px; padding: 6px 12px 3px; } .respostas { grid-template-columns: repeat(3, 1fr); } .resposta { min-height: 52px; grid-template-columns: 38px 1fr; font-size: 18px; padding: 3px 8px 3px 5px; } .resposta > b { width: 38px; height: 38px; font-size: 22px; } .resposta .icone { display: none; } .quiz:has(.ajudas) { grid-template-columns: 1fr 300px; } .quiz:has(.ajudas) > :not(.ajudas):not(.confirmar) { grid-column: 1 / 3; } .quiz .ajuda { min-height: 46px; font-size: 18px; } .quiz .ajuda img { width: 28px; height: 36px; } .quiz .confirmar { min-height: 46px; font-size: 21px; } .quiz .fala { font-size: 18px; } .quiz .fala b { display: inline; font-size: 21px; margin-right: 6px; }
   .cozinha { max-width: 100%; gap: 6px; padding: 8px 14px 10px; } .cozinha h2 { font-size: 20px; } .pratos { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; } .prato { min-height: 70px; grid-template-columns: 84px 1fr; } .prato img { width: 84px; height: 58px; } .prato b { font-size: 20px; } .receita { display: flex; justify-content: center; align-items: center; gap: 8px; } .receita ul { margin: 0; } .ingredientes { grid-template-columns: repeat(6, 1fr); } .ingrediente { min-height: 70px; } .ingrediente img { height: 42px; } .ingrediente b { font-size: 16px; } .confirmar { min-height: 46px; max-width: 420px; margin: 0 auto; } .juri { max-width: 560px; margin: 0 auto; width: 100%; } .juri img { height: 34px; } .juri small { display: none; } .cozinha:has(.lado) .juri { display: none; } .medalha { width: 70px; height: 70px; } .medalha b { font-size: 28px; } .medalha small { font-size: 10px; } .final { justify-content: center; grid-template-columns: auto auto; } .premiada { max-width: 320px; margin: 0 auto; }
   .album.novas img { max-width: 64px; } .album.novas li { padding-bottom: 4px; }
   .acao { min-height: 58px; } .carinhas { display: none; } .jogo .chapa { margin-top: 4px; } .placar { margin-top: 0; } .fases { grid-template-columns: repeat(3, 1fr); }

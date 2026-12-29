@@ -6,7 +6,7 @@ import { ART } from '../engine/art.js';
 import { STAGES } from '../data/recipes.js';
 import { PHASES } from '../games/capture/phases.js';
 
-const ACHIEVEMENTS = { 'primeiras-amigas': 'Primeiras amigas', 'colecao-completa': 'Coleção completa', 'master-chef': 'Master Chef' };
+const ACHIEVEMENTS = { 'primeiras-amigas': 'Primeiras amigas', 'colecao-completa': 'Coleção completa', 'master-chef': 'Master Chef', 'rainha-do-quiz': 'Rainha do Quiz' };
 
 // Janelas do jogo. Sempre com um botão grande e claro para continuar.
 export class Dialogs {
@@ -58,6 +58,7 @@ export class Dialogs {
           return el(`li${met ? '' : '.falta'}`, {}, el('img', { src: this.photos[g.id], alt: '' }), el('b', {}, g.name), el('small', {}, met ? g.trait : HOME_GOATS.includes(g) ? 'Falta um carinho' : 'Prêmio da Captura'));
         })),
         melons ? el('p.premio', {}, el('img.fatia', { src: ART.melancia, alt: '' }), melons === 1 ? '1 melancia coroada' : `${melons} melancias coroadas`) : null,
+        this.game.state.data.quizWins ? el('p.premio', {}, el('img.fatia.coroa', { src: ART.q_dourada, alt: '' }), this.game.state.data.quizWins === 1 ? 'Rainha do Quiz' : `Rainha do Quiz: ${this.game.state.data.quizWins} vezes`) : null,
         el('p.aviso', {}, achievements.length ? `Conquistas: ${achievements.map((a) => ACHIEVEMENTS[a]).filter(Boolean).join(', ')}` : 'Faça carinho nas quatro para ganhar moedas.'),
       ].filter(Boolean),
       buttons: [['Voltar para a fazenda'], ['Começar do zero', () => this.confirmReset(), true]],
@@ -89,6 +90,19 @@ export class Dialogs {
         el('p.premio', {}, icon('moeda'), `Você ganhou ${coins} moedas`),
       ],
       buttons: [['Voltar para a fazenda', leave], ['Cozinhar de novo', again, true]],
+    });
+    confetti(document.querySelector('dialog'));
+  }
+
+  quizWon({ coins, again, leave }) {
+    this.game.audio.fanfare();
+    this.open({
+      photo: ART.q_dourada, title: 'Rainha do Quiz!', color: 'noite', dismiss: leave,
+      body: [
+        el('p', {}, 'Dez perguntas, dez acertos! A Cabrita Dourada empresta a coroa dela para você.'),
+        el('p.premio', {}, icon('moeda'), `Você ganhou ${coins} moedas`),
+      ],
+      buttons: [['Jogar de novo', again], ['Voltar para a fazenda', leave, true]],
     });
     confetti(document.querySelector('dialog'));
   }

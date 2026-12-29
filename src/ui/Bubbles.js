@@ -18,11 +18,11 @@ export class Bubbles {
     return item;
   }
 
-  say(target, height, text, name) {
+  say(target, height, text, name, below = false) {
     // Um balão por vez, para a tela nunca encher de texto.
     for (const i of this.items) if (i.speech) this.remove(i);
-    const node = el('div.balao', {}, name ? el('strong', {}, name) : null, el('span', {}, text));
-    this.attach(node, target, height, 3400).speech = true;
+    const node = el(`div.balao${below ? '.abaixo' : ''}`, {}, name ? el('strong', {}, name) : null, el('span', {}, text));
+    Object.assign(this.attach(node, target, height, 3400), { speech: true, below });
   }
 
   float(target, height, text, kind) {
@@ -61,7 +61,7 @@ export class Bubbles {
         i.node.style.setProperty('--ponta', `${x - safe}px`);
         x = safe;
         i.tall ??= i.node.offsetHeight + 16;
-        if (this.top) y = Math.max(y, this.top + i.tall);
+        if (this.top && !i.below) y = Math.max(y, this.top + i.tall);
       }
       i.node.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }

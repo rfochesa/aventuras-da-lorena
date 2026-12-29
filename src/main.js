@@ -6,6 +6,7 @@ import { CaptureScene } from './scenes/CaptureScene.js';
 import { PHASES } from './games/capture/phases.js';
 import { KitchenScene } from './scenes/KitchenScene.js';
 import { STAGES } from './data/recipes.js';
+import { QuizScene } from './scenes/QuizScene.js';
 import { FarmScene } from './scenes/FarmScene.js';
 import { ART, loadArt } from './engine/art.js';
 import { ATTRACTIONS } from './data/attractions.js';
@@ -45,6 +46,15 @@ async function start() {
     const next = () => game.scenes.go('cozinha', i + 1), leave = () => game.scenes.go('fazenda');
     if (last) state.unlock('master-chef');
     kitchen.hud.verdict({ ...kitchen.verdict, passed: true, coins }, last ? [['Receber o prêmio', () => dialogs.melon({ coins, again: () => game.scenes.go('cozinha', i), leave })]] : [['Próxima fase', next], ['Outro prato', () => kitchen.offer(), true]]);
+  }
+
+  game.scenes.register('quiz', () => new QuizScene(game, { onWin: winQuiz, onLeave: () => game.scenes.go('fazenda') }));
+
+  function winQuiz() {
+    const { state } = game, { data } = state, coins = data.quizWins ? 15 : 40;
+    state.update({ coins: data.coins + coins, quizWins: data.quizWins + 1 });
+    state.unlock('rainha-do-quiz');
+    dialogs.quizWon({ coins, again: () => game.scenes.go('quiz'), leave: () => game.scenes.go('fazenda') });
   }
 
   const choose = (a) => {

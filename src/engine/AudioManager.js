@@ -105,10 +105,10 @@ export class AudioManager {
   }
 
   // "Mééé": dente de serra tremida passando por dois formantes de vogal aberta.
-  bleat(pitch = 1, vol = 0.5) {
+  bleat(pitch = 1, vol = 0.5, { wait = 0, length = 0 } = {}) {
     const { ctx } = this;
     if (!ctx) return;
-    const t = ctx.currentTime, dur = 0.65 + Math.random() * 0.25, f0 = 330 * pitch;
+    const t = ctx.currentTime + wait, dur = length || 0.65 + Math.random() * 0.25, f0 = 330 * pitch;
     const osc = ctx.createOscillator(), trem = ctx.createOscillator();
     const tremGain = ctx.createGain(), vib = ctx.createGain(), amp = ctx.createGain(), out = ctx.createGain();
     osc.type = 'sawtooth';
@@ -131,6 +131,12 @@ export class AudioManager {
     out.gain.linearRampToValueAtTime(0, t + dur);
     amp.connect(out).connect(this.master);
     osc.start(t); trem.start(t); osc.stop(t + dur); trem.stop(t + dur);
+  }
+
+  // Risada de cabrita: "mé-hé-hé-hé", vários balidos curtos descendo de tom.
+  laugh(pitch = 1, vol = 0.3, wait = 0) {
+    const n = 5 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < n; i++) this.bleat(pitch * (1.18 - i * 0.05 + (i % 2) * 0.05), vol * (1 - i * 0.09), { wait: wait + (i ? 0.26 + (i - 1) * 0.17 : 0), length: i ? 0.14 : 0.24 });
   }
 
   click() { this.tone({ from: 520, to: 780, dur: 0.09, vol: 0.16, type: 'triangle' }); }

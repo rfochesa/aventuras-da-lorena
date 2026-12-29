@@ -12,9 +12,8 @@ export const ATTRACTIONS = [
     about: 'Lasanha, polenta, galeto, sopa... Escolha os ingredientes, monte o prato e confirme. As cabritinhas são as juradas, e elas têm opinião sobre tudo.',
   },
   {
-    id: 'quiz', scene: null, goat: 'pipoca', color: 'noite',
+    id: 'quiz', scene: 'quiz', goat: 'pipoca', color: 'noite',
     title: 'Quiz das Cabritinhas', short: 'Dez perguntas no palco',
     about: 'Uma cabritinha de gravata apresenta, a plateia de cabritinhas torce, e você responde dez perguntas fáceis com ajudas generosas.',
-    status: 'É a próxima atração que vamos construir.',
   },
 ];
