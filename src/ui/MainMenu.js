@@ -1,0 +1,39 @@
+import { el } from './dom.js';
+import { sign } from './sign.js';
+import { ATTRACTIONS } from '../data/attractions.js';
+import { HOME_GOATS } from '../data/goats.js';
+
+// Tela de abertura: título em cima, três botões grandes embaixo.
+export class MainMenu {
+  constructor(game, { photos, hud, onChoose }) {
+    this.game = game;
+    this.top = el('header.topo', {}, sign(), hud.node);
+    this.hint = el('p.dica');
+    this.cards = el('nav.atracoes', { ariaLabel: 'Atrações' }, ...ATTRACTIONS.map((a) => el(`button.atracao.${a.color}`, { onclick: () => { game.audio.click(); onChoose(a); } },
+      el('img', { src: photos[a.id], alt: '', draggable: false }),
+      el('span.texto', {}, el('b', {}, a.title), el('small', {}, a.scene ? 'Jogar agora' : 'Em breve')))));
+    this.bottom = el('div.rodape', {}, this.hint, this.cards);
+    this.node = el('div.tela', {}, this.top, this.bottom);
+    document.getElementById('ui').append(this.node);
+    this.drawHint();
+    game.state.onChange(() => this.drawHint());
+    new ResizeObserver(() => this.measure()).observe(this.bottom);
+    addEventListener('resize', () => this.measure());
+    this.measure();
+  }
+
+  drawHint() {
+    const all = HOME_GOATS.length, n = HOME_GOATS.filter((g) => this.game.state.data.friends.includes(g.id)).length;
+    this.hint.textContent = n === 0 ? 'Toque numa cabritinha para fazer carinho'
+      : n < all ? `Carinho em ${n} de ${all} cabritinhas. ${all - n === 1 ? 'Falta uma!' : `Faltam ${all - n}!`}`
+        : 'Todas são suas amigas! Toque para brincar';
+  }
+
+  show(visible) { this.node.hidden = !visible; if (visible) this.measure(); }
+
+  measure() {
+    if (this.node.hidden) return;
+    const short = innerHeight < 520;
+    this.game.setInsets({ top: short ? 0 : this.top.offsetHeight * 0.55, bottom: this.bottom.offsetHeight - (short ? 14 : 4) });
+  }
+}
