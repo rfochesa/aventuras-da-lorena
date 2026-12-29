@@ -90,8 +90,8 @@ export class QuizScene {
 
   newRound() {
     const { state } = this.game, h = state.data.helps;
-    // Toda rodada começa com pelo menos uma de cada ajuda; as ganhas a mais ficam guardadas.
-    state.update({ helps: { dica: Math.max(1, h.dica), pulo: Math.max(1, h.pulo), cartas: Math.max(1, h.cartas) } });
+    // Toda rodada começa com três Pulos, uma Dica e uma Cartas; os Pulos ganhos a mais ficam guardados.
+    state.update({ helps: { dica: 1, pulo: Math.max(3, h.pulo), cartas: 1 } });
     this.themes = newRound(); this.used = []; this.at = 0;
     this.ask();
   }
@@ -196,9 +196,9 @@ export class QuizScene {
     if (won) { audio.fanfare(); confetti(this.hud.node); }
     let extra = '';
     if (this.at === ROUND / 2) {
-      const id = pick(['dica', 'pulo', 'cartas']), { helps } = state.data;
-      state.update({ helps: { ...helps, [id]: helps[id] + 1 } });
-      extra = ` Metade do caminho: você ganhou mais ${{ dica: 'uma Dica', pulo: 'um Pulo', cartas: 'uma rodada de Cartas' }[id]}!`;
+      const { helps } = state.data;
+      state.update({ helps: { ...helps, pulo: helps.pulo + 1 } });
+      extra = ' Metade do caminho: você ganhou mais um Pulo!';
     }
     yield* this.wait(0.5);
     if (won) this.hud.result('Você acertou as dez!', 'A plateia está de pé!', 'Receber o prêmio', () => this.onWin());

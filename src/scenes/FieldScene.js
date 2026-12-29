@@ -24,6 +24,7 @@ export class FieldScene {
     this.bubbles = new Bubbles();
 
     this.world = {
+      game,
       bounds: this.bounds,
       camera: this.camera.position,
       obstacles: (me) => this.obstacles(me),

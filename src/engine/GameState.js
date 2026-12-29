@@ -9,7 +9,7 @@ const EMPTY = () => ({
   dishes: {},         // melhor nota de cada prato no MasterChef
   chefStage: 0,       // última fase vencida no MasterChef
   melons: 0,          // melancias de ouro ganhas
-  helps: { dica: 1, pulo: 1, cartas: 1 }, // ajudas guardadas do Quiz
+  helps: { dica: 1, pulo: 3, cartas: 1 }, // ajudas guardadas do Quiz
   quizSeen: [],       // últimas perguntas que já apareceram
   quizWins: 0,        // vezes que acertou as dez seguidas
   outfits: ['fazenda'],

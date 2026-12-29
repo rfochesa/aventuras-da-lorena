@@ -15,4 +15,5 @@ As pelagens da coleção saem de `preparo-das-artes/novas.py`.
 
 MasterChef: pratos, fases, prêmio e nota mínima em `src/data/recipes.js`; cena em `src/scenes/KitchenScene.js`; painel em `src/ui/KitchenHUD.js`.
 Quiz: as perguntas e dicas ficam em `src/data/questions.js` (a certa vem primeiro; o jogo sorteia a ordem); cena em `src/scenes/QuizScene.js`; painel em `src/ui/QuizHUD.js`.
+Roupas: preços e juntas em `src/data/outfits.js`; desenhos `r_<id>` em `src/assets/arte`, feitos por `preparo-das-artes/roupas.py` e `montar_roupas.py`. Medalhas: `src/data/achievements.js`.
 Para trocar uma arte, substitua o arquivo de mesmo nome em `src/assets/arte` (`prato_*`, `i_*`). A cozinha e os itens provisórios saem de `preparo-das-artes/blender`.

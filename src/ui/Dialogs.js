@@ -4,9 +4,10 @@ import { PRIZES } from '../data/config.js';
 import { confetti } from './confetti.js';
 import { ART } from '../engine/art.js';
 import { STAGES } from '../data/recipes.js';
+import { ACHIEVEMENTS } from '../data/achievements.js';
+import { OUTFITS, outfitPhoto } from '../data/outfits.js';
 import { PHASES } from '../games/capture/phases.js';
 
-const ACHIEVEMENTS = { 'primeiras-amigas': 'Primeiras amigas', 'colecao-completa': 'Coleção completa', 'master-chef': 'Master Chef', 'rainha-do-quiz': 'Rainha do Quiz' };
 
 // Janelas do jogo. Sempre com um botão grande e claro para continuar.
 export class Dialogs {
@@ -30,39 +31,65 @@ export class Dialogs {
     box.scrollTop = 0; box.querySelectorAll('*').forEach((n) => { n.scrollTop = 0; }); // o foco no botão rolava a janela até o fim
   }
 
-  attraction(a) {
-    this.open({
-      photo: this.photos[a.id], title: a.title, color: a.color,
-      body: [el('p', {}, a.about), el('p.aviso', {}, a.status)],
-      buttons: [['Voltar para a fazenda']],
-    });
-  }
-
   allFriends() {
     this.game.audio.fanfare();
     this.open({
-      photo: this.photos.soneca, title: 'Todas são suas amigas!', color: 'sol',
+      photo: ART.lorena_coracao, title: 'Todas são suas amigas!', color: 'sol',
       body: [el('p', {}, 'Pipoca, Paçoca, Soneca e Fofoca adoraram o carinho.'), el('p.premio', {}, icon('moeda'), `Você ganhou ${PRIZES.firstFriends} moedas`)],
       buttons: [['Oba!']],
     });
   }
 
-  progress() {
-    const { coins, friends, collection, melons, achievements } = this.game.state.data;
-    this.open({
-      title: 'Coleção da Lorena',
-      body: [
-        el('p.premio', {}, icon('moeda'), coins === 1 ? '1 moeda' : `${coins} moedas`),
-        el('ul.album', {}, ...GOATS.map((g) => {
-          const met = friends.includes(g.id) || collection.includes(g.id);
-          return el(`li${met ? '' : '.falta'}`, {}, el('img', { src: this.photos[g.id], alt: '' }), el('b', {}, g.name), el('small', {}, met ? g.trait : HOME_GOATS.includes(g) ? 'Falta um carinho' : 'Prêmio da Captura'));
-        })),
-        melons ? el('p.premio', {}, el('img.fatia', { src: ART.melancia, alt: '' }), melons === 1 ? '1 melancia coroada' : `${melons} melancias coroadas`) : null,
-        this.game.state.data.quizWins ? el('p.premio', {}, el('img.fatia.coroa', { src: ART.q_dourada, alt: '' }), this.game.state.data.quizWins === 1 ? 'Rainha do Quiz' : `Rainha do Quiz: ${this.game.state.data.quizWins} vezes`) : null,
-        el('p.aviso', {}, achievements.length ? `Conquistas: ${achievements.map((a) => ACHIEVEMENTS[a]).filter(Boolean).join(', ')}` : 'Faça carinho nas quatro para ganhar moedas.'),
-      ].filter(Boolean),
-      buttons: [['Voltar para a fazenda'], ['Começar do zero', () => this.confirmReset(), true]],
-    });
+  // Álbum da Lorena: três páginas, uma por vez.
+  progress(page = 'cabritas') {
+    const { state } = this.game, body = el('div.pagina');
+    const pages = { cabritas: 'Cabritas', medalhas: 'Medalhas', roupas: 'Roupas' };
+    const tabs = Object.fromEntries(Object.entries(pages).map(([id, name]) => [id, el('button', { onclick: () => { this.game.audio.click(); show(id); } }, name)]));
+    const coins = el('p.premio');
+    const show = (id) => {
+      for (const [k, b] of Object.entries(tabs)) b.ariaPressed = String(k === id);
+      const n = state.data.coins;
+      coins.replaceChildren(icon('moeda'), n === 1 ? '1 moeda' : `${n} moedas`);
+      const same = this.page === id && body.firstChild; this.page = id;
+      body.replaceChildren(...this[id](show)); if (!same) body.closest('dialog').scrollTop = 0;
+    };
+    this.open({ title: 'Álbum da Lorena', body: [coins, el('div.abas', {}, ...Object.values(tabs)), body], buttons: [['Voltar para a fazenda']] });
+    show(page);
+  }
+
+  cabritas() {
+    const { friends, collection } = this.game.state.data;
+    return [el('ul.album', {}, ...GOATS.map((g) => {
+      const met = friends.includes(g.id) || collection.includes(g.id);
+      return el(`li${met ? '' : '.falta'}`, {}, el('img', { src: this.photos[g.id], alt: '' }), el('b', {}, g.name), el('small', {}, met ? g.trait : HOME_GOATS.includes(g) ? 'Falta um carinho' : 'Prêmio da Captura'));
+    }))];
+  }
+
+  medalhas() {
+    const d = this.game.state.data, extra = [d.melons ? `Melancias coroadas: ${d.melons}` : null, d.records.quiz ? `Recorde no Quiz: ${d.records.quiz} ${d.records.quiz === 1 ? 'acerto seguido' : 'acertos seguidos'}` : null].filter(Boolean);
+    return [
+      ...extra.map((t) => el('p.recorde', {}, t)),
+      el('ul.medalhas', {}, ...ACHIEVEMENTS.map((a) => {
+        const has = d.achievements.includes(a.id), got = a.got(d);
+        return el(`li${has ? '.tem' : ''}`, {}, el('span.disco', {}, el('img', { src: ART[a.art], alt: '' })), el('span', {}, el('b', {}, a.name), el('small', {}, has ? 'Conquistada!' : a.how), !has && a.of > 1 ? el('small.falta', {}, `${got} de ${a.of}`) : null));
+      })),
+      el('button.grande.discreto', { onclick: () => { this.game.audio.click(); this.confirmReset(); } }, 'Começar o jogo do zero'),
+    ];
+  }
+
+  roupas(show) {
+    const { state, audio } = this.game, d = state.data;
+    return [el('ul.album.roupas', {}, ...OUTFITS.map((o) => {
+      const has = d.outfits.includes(o.id), using = d.outfit === o.id, free = o.need?.(d), short = !has && !o.need && d.coins < o.price;
+      const label = using ? 'Vestindo' : has || free ? 'Vestir' : o.need ? o.how : short ? `Faltam ${o.price - d.coins}` : `${o.price}`;
+      const button = el(`button.vestir${using ? '.atual' : ''}`, { disabled: using || short || (o.need && !has && !free), onclick: () => {
+        state.update({ outfits: has ? d.outfits : [...d.outfits, o.id], outfit: o.id, coins: d.coins - (has || o.need ? 0 : o.price) });
+        if (has) audio.click(); else audio.coin();
+        show('roupas');
+      } }, has || using || o.need ? null : icon('moeda'), label);
+      if (!has && !o.need && !short) button.ariaLabel = `Comprar ${o.name} por ${o.price} moedas`;
+      return el(`li${using ? '.uso' : ''}`, {}, el('img', { src: ART[outfitPhoto(o)], alt: '' }), el('b', {}, o.name), button);
+    }))];
   }
 
   // Escolha de fase. Quem ainda não venceu a primeira nem passa por aqui.
@@ -122,10 +149,21 @@ export class Dialogs {
     });
   }
 
+  // Faixa que desce do alto quando uma medalha é conquistada. Some sozinha.
+  medal(a, coins) {
+    this.queue = (this.queue || Promise.resolve()).then(() => new Promise((next) => {
+      const box = el('div.faixa', { role: 'status' }, el('span.disco', {}, el('img', { src: ART[a.art], alt: '' })), el('span', {}, el('small', {}, `Nova medalha! Mais ${coins} moedas`), el('b', {}, a.name)));
+      // Uma janela aberta fica por cima de tudo, então a faixa entra nela.
+      (document.querySelector('dialog') || document.body).append(box);
+      this.game.audio.coin();
+      setTimeout(() => { box.remove(); next(); }, 4200);
+    }));
+  }
+
   confirmReset() {
     this.open({
-      title: 'Começar do zero?',
-      body: [el('p', {}, 'As moedas e o álbum das cabritinhas serão apagados.')],
+      photo: ART.lorena_pensa, title: 'Começar do zero?',
+      body: [el('p', {}, 'As moedas, as cabritinhas, as medalhas e as roupas serão apagadas.')],
       buttons: [['Não, manter tudo'], ['Sim, apagar', () => { this.game.state.reset(); this.game.scenes.go('fazenda'); }, true]],
     });
   }

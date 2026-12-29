@@ -3,6 +3,7 @@ import { Puppet } from '../engine/Puppet.js';
 import { sizeOf, texture } from '../engine/art.js';
 import { damp, pick, rand } from '../engine/math.js';
 import { goatById, HOME_GOATS } from '../data/goats.js';
+import { outfitById, outfitChef } from '../data/outfits.js';
 import { DISHES, grade, INGREDIENTS, PASS, STAGES } from '../data/recipes.js';
 import { Bubbles } from '../ui/Bubbles.js';
 import { KitchenHUD } from '../ui/KitchenHUD.js';
@@ -51,8 +52,8 @@ export class KitchenScene {
       m.material.side = THREE.DoubleSide; m.add(side);
     }
 
-    const chef = new Puppet(CHEF.art, CHEF.bones, CHEF.px);
-    chef.mesh.position.set(CHEF.x, CHEF.y, -3); chef.mesh.renderOrder = 10;
+    const outfit = outfitById(game.state.data.outfit), look = outfit.price === 0 ? CHEF : outfitChef(outfit, sizeOf), chef = new Puppet(look.art, look.bones, look.px);
+    chef.mesh.position.set(CHEF.x + (look === CHEF ? 0 : 0.12), CHEF.y + (look === CHEF ? 0 : 0.2), -3); chef.mesh.renderOrder = 10;
     this.chef = { puppet: chef, root: this.anchor(CHEF.x - 0.05, 1.95), nod: 0, joy: 0 };
     this.scene.add(chef.mesh);
     this.judges = HOME_GOATS.map((info, i) => {
@@ -95,14 +96,18 @@ export class KitchenScene {
     this.chef.joy = 1.5;
   }
 
-  start(id) {
+  start(id, again) {
+    const before = again ? this.chosen : [];
     this.clear();
     this.id = id;
     const d = DISHES[id];
     // Sempre seis opções, em ordem sorteada.
     const options = [...d.needs, ...d.extras].map((i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
     this.hud.build(id, options, { onToggle: (i) => this.toggle(i), onConfirm: () => this.confirm() });
+    // Na nova tentativa o prato volta como estava, para ela só corrigir.
+    before.forEach((i) => this.toggle(i, true));
     const j = pick(this.judges);
+    if (again) return this.speak(j, again.missing.length ? `Lembra? ${this.lack(again.missing[0])}` : 'Agora tira o que não combina!');
     this.speak(j, pick([`Hoje queremos ${d.name.toLowerCase()}!`, `Oba! ${d.name}!`, `Méé! Capricha, Lorena!`]));
   }
 
@@ -114,7 +119,7 @@ export class KitchenScene {
     this.script = null;
   }
 
-  toggle(i) {
+  toggle(i, quiet) {
     if (this.script) return;
     if (this.chosen.includes(i)) {
       this.chosen = this.chosen.filter((c) => c !== i);
@@ -126,6 +131,7 @@ export class KitchenScene {
       mesh.position.set(PLATE.x + SPOTS[spot][0], -3.2, 0);
       this.items.push({ id: i, mesh, spot, t: 0, from: mesh.position.clone() });
       this.chosen.push(i);
+      if (quiet) return this.hud.mark(this.chosen);
       this.game.audio.click();
       if (INGREDIENTS[i][2]) { this.speak(pick(this.judges), pick(['Méé? Tem certeza?', 'Isso é de comer?', 'Hum... esquisito!'])); } else this.chef.nod = 0.6;
     }
@@ -183,11 +189,13 @@ export class KitchenScene {
     this.finish(result);
   }
 
+  lack(i) { const [n, art] = INGREDIENTS[i]; return `${art === 'os' ? 'Faltaram' : 'Faltou'} ${art} ${n.toLowerCase()}!`; }
+
   // Primeiro contam o que faltou e o que sobrou; o resto é elogio.
   comments(d, { missing, wrong }) {
     const say = [];
     for (const i of wrong) say.push(INGREDIENTS[i][2] || `Quem pôs ${INGREDIENTS[i][0].toLowerCase()} aqui?`);
-    for (const i of missing) { const [n, art] = INGREDIENTS[i]; say.push(`MÉÉÉ! ${art === 'os' ? 'Faltaram' : 'Faltou'} ${art} ${n.toLowerCase()}!`); }
+    for (const i of missing) say.push(`MÉÉÉ! ${this.lack(i)}`);
     const nice = [...LIKE].sort(() => Math.random() - 0.5);
     const out = say.slice(0, 3);
     out.push(d.yum);
@@ -208,7 +216,7 @@ export class KitchenScene {
     } else {
       audio.hop();
       this.bubbles.say(this.chef.root, 0.1, 'Sem problema! Vamos de novo!');
-      this.hud.verdict(result, [['Tentar de novo', () => this.start(this.id)], ['Outro prato', () => this.offer(), true]]);
+      this.hud.verdict(result, [['Tentar de novo', () => this.start(this.id, result)], ['Outro prato', () => this.offer(), true]]);
     }
   }
 

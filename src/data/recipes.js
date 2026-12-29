@@ -25,7 +25,7 @@ export const DISHES = {
   lasanha: { name: 'Lasanha', of: 'da lasanha', popular: true, needs: ['folhas', 'carne', 'molho', 'queijo'], extras: ['bota', 'banana'], yum: 'A melhor lasanha do sítio!' },
   feijoada: { name: 'Feijoada', of: 'da feijoada', popular: true, needs: ['feijao', 'linguica', 'couve', 'laranja'], extras: ['meia', 'leite'], yum: 'Hoje é sábado? Que feijoada!' },
   brocolis: { name: 'Brócolis', of: 'dos brócolis', needs: ['brocolis', 'alho', 'azeite'], extras: ['sabao', 'capim', 'condensado'], yum: 'Parecem arvorezinhas! Adorei!' },
-  pudim: { name: 'Pudim', of: 'do pudim', popular: true, needs: ['ovos', 'leite', 'condensado'], extras: ['alho', 'bota', 'cebolinha'], yum: 'Ele balança! Eu balanço junto!' },
+  pudim: { name: 'Pudim', of: 'do pudim', popular: true, needs: ['ovos', 'leite', 'condensado', 'acucar'], extras: ['alho', 'bota'], yum: 'Ele balança! Eu balanço junto!' },
   esfregola: { name: 'Esfregola', of: 'da esfregola', needs: ['farinha', 'manteiga', 'acucar', 'ovos'], extras: ['meia', 'cebolinha'], yum: 'Que farofinha doce e crocante!' },
   amendoim: { name: 'Doce de amendoim', of: 'do doce de amendoim', needs: ['amendoim', 'condensado', 'manteiga'], extras: ['molho', 'sabao', 'capim'], yum: 'Derrete na boca! Quero outro!' },
   agnoline: { name: 'Sopa de agnoline', of: 'da sopa de agnoline', needs: ['agnoline', 'caldo', 'cenoura', 'salsinha'], extras: ['banana', 'bota'], yum: 'Tem gosto de casa de vó!' },

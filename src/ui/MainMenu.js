@@ -1,6 +1,7 @@
 import { el } from './dom.js';
 import { sign } from './sign.js';
 import { ATTRACTIONS } from '../data/attractions.js';
+import { OUTFITS } from '../data/outfits.js';
 import { HOME_GOATS } from '../data/goats.js';
 
 // Tela de abertura: título em cima, três botões grandes embaixo.
@@ -11,7 +12,7 @@ export class MainMenu {
     this.hint = el('p.dica');
     this.cards = el('nav.atracoes', { ariaLabel: 'Atrações' }, ...ATTRACTIONS.map((a) => el(`button.atracao.${a.color}`, { onclick: () => { game.audio.click(); onChoose(a); } },
       el('img', { src: photos[a.id], alt: '', draggable: false }),
-      el('span.texto', {}, el('b', {}, a.title), el('small', {}, a.scene ? 'Jogar agora' : 'Em breve')))));
+      el('span.texto', {}, el('b', {}, a.title), el('small', {}, a.short)))));
     this.bottom = el('div.rodape', {}, this.hint, this.cards);
     this.node = el('div.tela', {}, this.top, this.bottom);
     document.getElementById('ui').append(this.node);
@@ -26,10 +27,11 @@ export class MainMenu {
     const all = HOME_GOATS.length, n = HOME_GOATS.filter((g) => this.game.state.data.friends.includes(g.id)).length;
     this.hint.textContent = n === 0 ? 'Toque numa cabritinha para fazer carinho'
       : n < all ? `Carinho em ${n} de ${all} cabritinhas. ${all - n === 1 ? 'Falta uma!' : `Faltam ${all - n}!`}`
-        : 'Todas são suas amigas! Toque para brincar';
+        : OUTFITS.some((o) => !this.game.state.data.outfits.includes(o.id) && (o.need ? o.need(this.game.state.data) : o.price <= this.game.state.data.coins)) ? 'Tem roupa nova! Toque nas moedas para ver'
+          : 'Todas são suas amigas! Toque para brincar';
   }
 
-  show(visible) { this.node.hidden = !visible; if (visible) this.measure(); }
+  show(visible) { this.showing = visible; this.node.hidden = !visible; if (visible) this.measure(); }
 
   measure() {
     if (this.node.hidden) return;

@@ -3,20 +3,29 @@ import { LorenaBase } from './Lorena.js';
 import { Puppet, shadow } from '../engine/Puppet.js';
 import { sizeOf } from '../engine/art.js';
 import { LORENA } from '../data/puppets.js';
+import { outfitById, outfitViews } from '../data/outfits.js';
 import { damp, pick, rand } from '../engine/math.js';
 
 export class Lorena extends LorenaBase {
-  buildModel() {
-    const { views, heads, neck, ear, px } = LORENA;
-    this.views = {};
+  // Troca de roupa sem recomeçar a cena.
+  dress(id) {
+    for (const p of new Set([...Object.values(this.views), ...Object.values(this.heads)])) { this.root.remove(p.mesh); p.mesh.geometry.dispose(); p.mesh.material.dispose(); }
+    this.drawViews(id); this.view = 'frente';
+  }
+
+  drawViews(id) {
+    const { heads, neck, ear, px } = LORENA, outfit = outfitById(id), own = outfit.price !== 0, views = own ? outfitViews(outfit, sizeOf) : LORENA.views;
+    this.views = {}; this.own = own;
     for (const [name, v] of Object.entries(views)) {
-      const p = new Puppet(v.art, v.bones, px);
+      if (own && name === 'joia') { this.views.joia = this.views.frente; continue; }
+      const p = new Puppet(v.art, v.bones, v.px || px);
       p.side = v.side || 0; p.mesh.visible = false;
       this.root.add(p.mesh);
       this.views[name] = p;
     }
     // Cabeças com expressões, encaixadas no pescoço da vista de frente.
     this.heads = {};
+    if (own) return;
     const zoom = 0.97, foot = views.frente.bones.foot;
     for (const [name, [art, ex, ey]] of Object.entries(heads)) {
       // O pescoço e o pé, no sistema de medidas da própria cabeça.
@@ -27,6 +36,10 @@ export class Lorena extends LorenaBase {
       this.root.add(p.mesh);
       this.heads[name] = p;
     }
+  }
+
+  buildModel() {
+    this.drawViews(this.world.game.state.data.outfit);
     this.view = 'frente'; this.face_ = 'sorri'; this.faceTime = 3;
     this.flip = 1; this.dir = 1; this.swap = 0; this.q = { squash: 0, roll: 0, head: 0, y: 0, lean: 0 };
     this.shade = shadow(1.75);
@@ -65,7 +78,9 @@ export class Lorena extends LorenaBase {
       const s = Math.sin(this.phase), c = Math.cos(this.phase);
       roll = s * 0.035; y = Math.abs(s) * 0.05; head = -s * 0.03;
       lift[0] = Math.max(0, c) * 11; lift[1] = Math.max(0, -c) * 11;
-      if (this.view === 'lado') { legs[0] = s * 15; legs[1] = -s * 15; }
+      // Nas roupas novas o balanço do corpo faz o passo; a perna só acompanha.
+      if (this.own) { roll = s * 0.05; lift[0] *= 0.9; lift[1] *= 0.9; }
+      if (this.view === 'lado') { const k = this.own ? 7 : 15; legs[0] = s * k; legs[1] = -s * k; }
     } else if (this.anim === 'wave') {
       squash += Math.sin(t * 9) * 0.018; roll = Math.sin(t * 4.5) * 0.03; head = Math.sin(t * 4.5) * 0.06;
     } else if (this.anim === 'joinha') {
@@ -77,8 +92,8 @@ export class Lorena extends LorenaBase {
     q.squash = damp(q.squash, squash, 14, dt); q.roll = damp(q.roll, roll, 12, dt); q.head = damp(q.head, head, 9, dt); q.y = damp(q.y, y, 18, dt);
     const pop = this.swap ? -Math.sin(this.swap * Math.PI) * 0.05 : 0, turn = 1 - Math.sin(this.swap * Math.PI) * 0.35;
     const yaw = Math.sin(t * 0.55) * 0.35, common = { uSquash: q.squash + pop, uRoll: q.roll, uHead: q.head, uYaw: yaw, uNod: Math.sin(t * 0.8) * 0.15, uFlip: this.flip * turn };
-    for (const [name, p] of Object.entries(this.views)) {
-      p.mesh.visible = name === this.view;
+    for (const p of Object.values(this.views)) {
+      p.mesh.visible = p === this.views[this.view];
       if (!p.mesh.visible) continue;
       p.set(common); p.u.uLegX.value.set(...legs); p.u.uLegY.value.set(...lift);
       p.mesh.position.y = q.y; p.mesh.renderOrder = 100 + this.pos.z * 10;

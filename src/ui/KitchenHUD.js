@@ -45,12 +45,12 @@ export class KitchenHUD {
   build(id, options, { onToggle, onConfirm }) {
     const d = DISHES[id];
     this.title.textContent = d.name;
-    this.chips = Object.fromEntries(d.needs.map((i) => [i, el('li', {}, INGREDIENTS[i][0])]));
     this.buttons = Object.fromEntries(options.map((i) => [i, el('button.ingrediente', { ariaPressed: 'false', onclick: () => onToggle(i) },
       el('img', { src: ART[`i_${i}`], alt: '', draggable: false }), el('b', {}, INGREDIENTS[i][0]), icon('certo'))]));
     this.confirm = el('button.grande.confirmar', { disabled: true, onclick: onConfirm }, icon('certo'), 'Confirmar prato');
     this.show(
-      el('div.receita', {}, el('b', {}, `Receita ${d.of}:`), el('ul', {}, ...Object.values(this.chips))),
+      // Sem receita: ela vê só o prato pronto e monta de memória.
+      el('div.pedido', {}, el('img', { src: ART[`prato_${id}`], alt: '' }), el('span', {}, el('b', {}, `O que vai ${d.of.replace(/^d/, 'n')}?`), el('small', {}, 'Toque nos ingredientes'))),
       el('div.ingredientes', {}, ...Object.values(this.buttons)),
       this.confirm,
     );
@@ -61,9 +61,7 @@ export class KitchenHUD {
 
   mark(chosen) {
     for (const [i, b] of Object.entries(this.buttons)) b.ariaPressed = String(chosen.includes(i));
-    for (const [i, c] of Object.entries(this.chips)) c.classList.toggle('posto', chosen.includes(i));
     this.confirm.disabled = !chosen.length;
-    this.confirm.classList.toggle('chamando', Object.keys(this.chips).every((i) => chosen.includes(i)));
   }
 
   cooking(id) { this.show(el('h2', {}, `Preparando ${DISHES[id].of.replace(/^d/, '')}...`), el('div.pontinhos', { ariaHidden: 'true' }, el('i'), el('i'), el('i'))); }
