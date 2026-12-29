@@ -11,7 +11,7 @@ const foto = (n) => writeFileSync(`${FOTOS}/${n}.png`, adb('exec-out', 'screenca
 const abrir = () => sh(`am start -W -n ${ID}/.Jogo`);
 const voltar = async () => { sh('input keyevent BACK'); await zzz(3); };
 const naFrente = () => /ResumedActivity.*com\.aventurasdalorena/.test(sh('dumpsys activity activities | grep -i ResumedActivity'));
-const diario = () => sh('logcat -d -t 3000 | grep -iE "lorena|chromium|DEBUG|lowmemory|killed|am_kill|libc|gone|render" | tail -60');
+const diario = () => { try { return sh('logcat -d -t 3000 | grep -iE "lorena|chromium|DEBUG|lowmemory|killed|am_kill|libc|gone|render" | tail -60'); } catch { return 'o celular simulado inteiro caiu'; } };
 let fechando = false; const erros = []; let falhas = 0, pagina;
 const confere = (nome, ok) => { console.log(`${ok ? 'ok   ' : 'FALHA'} ${nome}`); if (!ok) falhas++; };
 
@@ -52,16 +52,17 @@ await zzz(4); foto('1-capa');
 
 // Toque de verdade no botão JOGAR.
 const [x, y, h, d] = await pagina('(()=>{const r=document.querySelector(".jogar").getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,innerHeight,devicePixelRatio]})()');
-const alt = +sh('wm size').match(/x(\d+)/)[1];
+const alt = +[...sh('wm size').matchAll(/x(\d+)/g)].at(-1)[1];
 sh(`input tap ${Math.round(x * d)} ${Math.round(y * d + (alt - h * d) * 0.6)}`);
-await zzz(4); foto('2-fazenda');
-confere('toque no JOGAR abre a fazenda', (await fazenda()) && !(await pagina('!!document.querySelector("#capa")')));
+const entrouNaFazenda = await ate(async () => (await fazenda()) && !(await pagina('!!document.querySelector("#capa")')), 30);
+await zzz(2); foto('2-fazenda');
+confere('toque no JOGAR abre a fazenda', entrouNaFazenda);
 confere('som ligado', (await pagina('jogo.audio.ctx?.state')) === 'running');
 
 await pagina('document.querySelector(".armario").click()'); await zzz(2); foto('3-loja');
 confere('loja aberta', await pagina('!!document.querySelector("dialog")'));
 await voltar();
-confere('voltar fecha a loja e fica na fazenda', !(await pagina('!!document.querySelector("dialog")')) && (await fazenda()) && naFrente());
+confere('voltar fecha a loja e fica na fazenda', (await ate(async () => (await pagina('!!document.querySelector("dialog")')) === false, 15)) && (await fazenda()) && naFrente());
 
 for (const [i, nome] of ['captura', 'masterchef', 'quiz'].entries()) {
   await pagina(`document.querySelectorAll(".atracao")[${i}].click()`);
@@ -69,11 +70,11 @@ for (const [i, nome] of ['captura', 'masterchef', 'quiz'].entries()) {
   confere(`${nome} abre`, entrou);
   if (i === 2) { // sair pelo botão da tela não pode atrapalhar o voltar depois
     await pagina('document.querySelector(".voltar").click()'); await zzz(3);
-    confere('botão Fazenda da tela funciona', await fazenda());
+    confere('botão Fazenda da tela funciona', await ate(fazenda, 15));
     await pagina('document.querySelectorAll(".atracao")[2].click()'); await ate(async () => !(await fazenda()), 20); await zzz(3);
   }
   await voltar();
-  confere(`voltar sai de ${nome} para a fazenda`, (await ate(fazenda, 10)) && naFrente());
+  confere(`voltar sai de ${nome} para a fazenda`, (await ate(fazenda, 20)) && naFrente());
 }
 await voltar();
 confere('voltar na fazenda sai do jogo', !naFrente());
