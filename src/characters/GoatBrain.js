@@ -74,7 +74,18 @@ export class GoatBrain {
 
   // ---- Comportamentos ------------------------------------------------------
 
-  *wander() { yield* this.walkTo(this.world.freeSpot(), { speed: pick([0.85, 1, 1.9]) }); }
+  // Vai até um enfeite, olha e dá uns pulinhos.
+  *admire(d) {
+    const g = this.goat, b = this.world.bounds;
+    yield* this.walkTo({ x: clamp(d.x + rand(-0.5, 0.5), b.x0, b.x1), z: d.z > 0 ? b.z1 - 0.1 : b.z0 + 0.15 }, { speed: 1.3 });
+    let dt = 0;
+    for (let t = 0.4; t > 0; t -= dt) { g.face(d.x, d.z, dt, 10); dt = yield; }
+    yield* this.wait(rand(0.8, 1.6));
+    d.push = 1;
+    yield* this.hops(2, 0.45);
+  }
+
+  *wander() { const all = this.world.decor?.() || []; if (all.length && Math.random() < 0.35) return yield* this.admire(pick(all)); yield* this.walkTo(this.world.freeSpot(), { speed: pick([0.85, 1, 1.9]) }); }
 
   *graze() {
     yield* this.walkTo(this.world.freeSpot(), {});

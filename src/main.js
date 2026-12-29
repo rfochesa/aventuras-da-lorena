@@ -31,7 +31,7 @@ async function start() {
 
   // Guarda o resultado e entrega o prêmio. Repetir uma fase também rende botões de roupa.
   function winPhase(i) {
-    const { state } = game, { data } = state, p = PHASES[i], first = data.capturePhase <= i, coins = first ? p.coins : 5;
+    const { state } = game, { data } = state, p = PHASES[i], first = data.capturePhase <= i, coins = first ? p.coins : 10;
     const gifts = COLLECTION.map((g) => g.id).filter((id) => !data.collection.includes(id)).slice(0, first ? p.gift : 1);
     const collection = [...data.collection, ...gifts], complete = gifts.length > 0 && collection.length === COLLECTION.length;
     state.update({ collection, coins: data.coins + coins, capturePhase: Math.max(data.capturePhase, i + 1) });
@@ -41,7 +41,7 @@ async function start() {
   game.scenes.register('cozinha', (_, stage) => new KitchenScene(game, stage, { onPass: passStage, onLeave: () => game.scenes.go('fazenda') }));
 
   function passStage(i, kitchen) {
-    const { state } = game, { data } = state, first = data.chefStage <= i, coins = first ? STAGES[i].coins : 5, last = i === STAGES.length - 1;
+    const { state } = game, { data } = state, first = data.chefStage <= i, coins = first ? STAGES[i].coins : 10, last = i === STAGES.length - 1;
     state.update({ coins: data.coins + coins, chefStage: Math.max(data.chefStage, i + 1), melons: data.melons + (last ? 1 : 0) });
     const next = () => game.scenes.go('cozinha', i + 1), leave = () => game.scenes.go('fazenda');
     kitchen.hud.verdict({ ...kitchen.verdict, passed: true, coins }, last ? [['Receber o prêmio', () => dialogs.melon({ coins, again: () => game.scenes.go('cozinha', i), leave })]] : [['Próxima fase', next], ['Outro prato', () => kitchen.offer(), true]]);
@@ -58,6 +58,8 @@ async function start() {
   // Roupa e medalhas acompanham o progresso, venha a mudança de onde vier.
   let dressed = game.state.data.outfit;
   const dress = (d) => { if (d.outfit !== dressed) { dressed = d.outfit; game.scenes.current?.lorena?.dress(dressed); } };
+  const placed = new Set(game.state.data.decor);
+  const furnish = (d) => { for (const id of d.decor) if (!placed.has(id)) { placed.add(id); game.scenes.current?.addDecor?.(id, true); } if (!d.decor.length) placed.clear(); };
   const medals = (d, quiet) => {
     const fresh = ACHIEVEMENTS.filter((a) => !d.achievements.includes(a.id) && a.got(d) >= a.of);
     if (!fresh.length) return;
@@ -65,7 +67,7 @@ async function start() {
     if (!quiet) fresh.forEach((a) => dialogs.medal(a, 5));
   };
   medals(game.state.data, true);
-  game.state.onChange((d) => { dress(d); medals(d); });
+  game.state.onChange((d) => { dress(d); furnish(d); medals(d); });
 
   const choose = (a) => {
     if (a.id === 'capture') {

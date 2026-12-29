@@ -6,6 +6,7 @@ import { ART } from '../engine/art.js';
 import { STAGES } from '../data/recipes.js';
 import { ACHIEVEMENTS } from '../data/achievements.js';
 import { OUTFITS, outfitPhoto } from '../data/outfits.js';
+import { DECOR } from '../data/decor.js';
 import { PHASES } from '../games/capture/phases.js';
 
 
@@ -33,7 +34,7 @@ export class Dialogs {
 
   // Prêmio em botões de roupa. Até a primeira compra, explica para que servem.
   prize(n) {
-    return [el('p.premio', {}, icon('botao'), `Você ganhou ${n} botões`), this.game.state.data.outfits.length > 1 ? null : el('p.explica', {}, 'Com os botões você compra roupas para a Lorena, na fazenda.')];
+    return [el('p.premio', {}, icon('botao'), `Você ganhou ${n} botões`), this.game.state.data.outfits.length > 1 || this.game.state.data.decor.length ? null : el('p.explica', {}, 'Com os botões você compra roupas e enfeites na Loja da fazenda.')];
   }
 
   allFriends() {
@@ -45,16 +46,17 @@ export class Dialogs {
     });
   }
 
-  // Álbum da Lorena: três páginas, uma por vez.
+  // Álbum da Lorena: quatro páginas, uma por vez.
   progress(page = 'cabritas') {
     const { state } = this.game, body = el('div.pagina');
-    const pages = { cabritas: 'Cabritas', medalhas: 'Medalhas', roupas: 'Roupas' };
+    const pages = { roupas: 'Roupas', enfeites: 'Enfeites', cabritas: 'Cabritas', medalhas: 'Medalhas' };
     const tabs = Object.fromEntries(Object.entries(pages).map(([id, name]) => [id, el('button', { onclick: () => { this.game.audio.click(); show(id); } }, name)]));
     const coins = el('p.premio');
     const show = (id) => {
       for (const [k, b] of Object.entries(tabs)) b.ariaPressed = String(k === id);
       const n = state.data.coins;
       coins.replaceChildren(icon('botao'), n === 1 ? '1 botão' : `${n} botões`);
+      body.closest('dialog').querySelector('h2').textContent = ['roupas', 'enfeites'].includes(id) ? 'Loja da Lorena' : 'Álbum da Lorena';
       const same = this.page === id && body.firstChild; this.page = id;
       body.replaceChildren(...this[id](show)); if (!same) body.closest('dialog').scrollTop = 0;
     };
@@ -94,6 +96,19 @@ export class Dialogs {
       } }, has || using || o.need ? null : icon('botao'), label);
       if (!has && !o.need && !short) button.ariaLabel = `Comprar ${o.name} por ${o.price} botões`;
       return el(`li${using ? '.uso' : ''}`, {}, el('img', { src: ART[outfitPhoto(o)], alt: '' }), el('b', {}, o.name), button);
+    }))];
+  }
+
+  enfeites() {
+    const { state, audio } = this.game, d = state.data;
+    return [el('p.explica', {}, 'O enfeite aparece na fazenda na mesma hora.'), el('ul.album.roupas.enfeites', {}, ...DECOR.map((o) => {
+      const has = d.decor.includes(o.id), short = d.coins < o.price;
+      const button = el(`button.vestir${has ? '.atual' : ''}`, { disabled: has || short, onclick: (e) => {
+        e.target.closest('dialog').close(); audio.coin();
+        state.update({ decor: [...d.decor, o.id], coins: d.coins - o.price });
+      } }, has ? null : icon('botao'), has ? 'Na fazenda' : short ? `Faltam ${o.price - d.coins}` : `${o.price}`);
+      if (!has && !short) button.ariaLabel = `Comprar ${o.name} por ${o.price} botões`;
+      return el(`li${has ? '.uso' : ''}`, {}, el('img', { src: ART[`e_${o.id}`], alt: '' }), el('b', {}, o.name), button);
     }))];
   }
 
@@ -168,7 +183,7 @@ export class Dialogs {
   confirmReset() {
     this.open({
       photo: ART.lorena_pensa, title: 'Começar do zero?',
-      body: [el('p', {}, 'Os botões, as cabritinhas, as medalhas e as roupas serão apagados.')],
+      body: [el('p', {}, 'Os botões, as cabritinhas, as medalhas, as roupas e os enfeites serão apagados.')],
       buttons: [['Não, manter tudo'], ['Sim, apagar', () => { this.game.state.reset(); this.game.scenes.go('fazenda'); }, true]],
     });
   }

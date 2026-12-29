@@ -1,6 +1,7 @@
 import { el } from './dom.js';
 import { sign } from './sign.js';
 import { ATTRACTIONS } from '../data/attractions.js';
+import { DECOR } from '../data/decor.js';
 import { OUTFITS } from '../data/outfits.js';
 import { HOME_GOATS } from '../data/goats.js';
 
@@ -25,8 +26,8 @@ export class MainMenu {
 
   drawHint() {
     const all = HOME_GOATS.length, n = HOME_GOATS.filter((g) => this.game.state.data.friends.includes(g.id)).length;
-    const d = this.game.state.data, news = OUTFITS.some((o) => !d.outfits.includes(o.id) && (o.need ? o.need(d) : o.price <= d.coins));
-    this.hint.textContent = news ? 'Já dá para ter roupa nova! Toque em Roupas'
+    const d = this.game.state.data, news = OUTFITS.some((o) => !d.outfits.includes(o.id) && (o.need ? o.need(d) : o.price <= d.coins)) || DECOR.some((o) => !d.decor.includes(o.id) && o.price <= d.coins);
+    this.hint.textContent = news ? 'Já dá para comprar novidade! Toque em Loja'
       : n === 0 ? 'Toque numa cabritinha para fazer carinho'
         : n < all ? `Carinho em ${n} de ${all} cabritinhas. ${all - n === 1 ? 'Falta uma!' : `Faltam ${all - n}!`}`
           : 'Todas são suas amigas! Toque para brincar';

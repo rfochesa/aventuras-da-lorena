@@ -14,6 +14,7 @@ const EMPTY = () => ({
   quizWins: 0,        // vezes que acertou as dez seguidas
   outfits: ['fazenda'],
   outfit: 'fazenda',
+  decor: [],          // enfeites comprados para a fazenda
   records: {},        // recorde por atração
   sound: true,
 });

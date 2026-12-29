@@ -113,7 +113,7 @@ export function buildFarm(scene, { pen = false, festive = false } = {}) {
     if (flags) flags.forEach((f, i) => { f.rotation.x = Math.sin(t * 1.8 + i * 0.7) * 0.22; });
     gate?.update(dt);
   };
-  return { animate, gate };
+  return { animate, gate, time };
 }
 
 // Bandeirinhas entre o celeiro e o cata-vento, prêmio da fase 3.

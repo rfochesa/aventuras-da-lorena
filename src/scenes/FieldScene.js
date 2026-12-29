@@ -16,9 +16,10 @@ export class FieldScene {
     this.view = { y: 5.6, fov: 27, tallFov: 2.5, lookY: 1.35, lookZ: -0.6, z1: 3.6 };
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(32, 1, 0.5, 120);
-    const { animate, gate } = buildFarm(this.scene, farm);
+    const { animate, gate, time } = buildFarm(this.scene, farm);
     this.animateFarm = animate;
-    this.gate = gate;
+    this.gate = gate; this.time = time;
+    this.decor = [];
     this.bounds = { x0: -4.5, x1: 4.5, z0: -2.7, z1: 3.6 };
     this.perches = PERCHES.map((p) => ({ ...p, taken: null }));
     this.bubbles = new Bubbles();
@@ -28,6 +29,7 @@ export class FieldScene {
       bounds: this.bounds,
       camera: this.camera.position,
       obstacles: (me) => this.obstacles(me),
+      decor: () => this.decor,
       freeSpot: () => this.freeSpot(),
       clampPoint: (p) => this.clampPoint(p),
       takePerch: (goat) => {
@@ -112,6 +114,7 @@ export class FieldScene {
 
   update(dt) {
     this.animateFarm(dt);
+    for (const d of this.decor) d.update(dt);
     for (const b of this.brains) {
       b.update(dt);
       b.contain();
