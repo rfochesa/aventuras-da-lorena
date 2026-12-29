@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Monta o APK sem assinatura a partir de dist/index.html. Uso: android/montar.sh saida.apk [--debug-mode]
 set -euo pipefail
-cd "$(dirname "$0")"
 saida=$(realpath -m "$1"); shift
+mkdir -p "$(dirname "$saida")"
+cd "$(dirname "$0")"
 bt=$ANDROID_HOME/build-tools/36.0.0; plataforma=$ANDROID_HOME/platforms/android-36/android.jar
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/assets" "$t/cls" "$t/dex" "$t/gen"
