@@ -31,11 +31,16 @@ export class Dialogs {
     box.scrollTop = 0; box.querySelectorAll('*').forEach((n) => { n.scrollTop = 0; }); // o foco no botão rolava a janela até o fim
   }
 
+  // Prêmio em botões de roupa. Até a primeira compra, explica para que servem.
+  prize(n) {
+    return [el('p.premio', {}, icon('botao'), `Você ganhou ${n} botões`), this.game.state.data.outfits.length > 1 ? null : el('p.explica', {}, 'Com os botões você compra roupas para a Lorena, na fazenda.')];
+  }
+
   allFriends() {
     this.game.audio.fanfare();
     this.open({
       photo: ART.lorena_coracao, title: 'Todas são suas amigas!', color: 'sol',
-      body: [el('p', {}, 'Pipoca, Paçoca, Soneca e Fofoca adoraram o carinho.'), el('p.premio', {}, icon('moeda'), `Você ganhou ${PRIZES.firstFriends} moedas`)],
+      body: [el('p', {}, 'Pipoca, Paçoca, Soneca e Fofoca adoraram o carinho.'), ...this.prize(PRIZES.firstFriends)],
       buttons: [['Oba!']],
     });
   }
@@ -49,7 +54,7 @@ export class Dialogs {
     const show = (id) => {
       for (const [k, b] of Object.entries(tabs)) b.ariaPressed = String(k === id);
       const n = state.data.coins;
-      coins.replaceChildren(icon('moeda'), n === 1 ? '1 moeda' : `${n} moedas`);
+      coins.replaceChildren(icon('botao'), n === 1 ? '1 botão' : `${n} botões`);
       const same = this.page === id && body.firstChild; this.page = id;
       body.replaceChildren(...this[id](show)); if (!same) body.closest('dialog').scrollTop = 0;
     };
@@ -79,15 +84,15 @@ export class Dialogs {
 
   roupas(show) {
     const { state, audio } = this.game, d = state.data;
-    return [el('ul.album.roupas', {}, ...OUTFITS.map((o) => {
+    return [el('p.explica', {}, 'Junte botões nas brincadeiras e troque por roupas.'), el('ul.album.roupas', {}, ...OUTFITS.map((o) => {
       const has = d.outfits.includes(o.id), using = d.outfit === o.id, free = o.need?.(d), short = !has && !o.need && d.coins < o.price;
       const label = using ? 'Vestindo' : has || free ? 'Vestir' : o.need ? o.how : short ? `Faltam ${o.price - d.coins}` : `${o.price}`;
       const button = el(`button.vestir${using ? '.atual' : ''}`, { disabled: using || short || (o.need && !has && !free), onclick: () => {
         state.update({ outfits: has ? d.outfits : [...d.outfits, o.id], outfit: o.id, coins: d.coins - (has || o.need ? 0 : o.price) });
         if (has) audio.click(); else audio.coin();
         show('roupas');
-      } }, has || using || o.need ? null : icon('moeda'), label);
-      if (!has && !o.need && !short) button.ariaLabel = `Comprar ${o.name} por ${o.price} moedas`;
+      } }, has || using || o.need ? null : icon('botao'), label);
+      if (!has && !o.need && !short) button.ariaLabel = `Comprar ${o.name} por ${o.price} botões`;
       return el(`li${using ? '.uso' : ''}`, {}, el('img', { src: ART[outfitPhoto(o)], alt: '' }), el('b', {}, o.name), button);
     }))];
   }
@@ -114,7 +119,7 @@ export class Dialogs {
       body: [
         el('img.premiada', { src: ART.melancia, alt: 'Lorena e as cabritinhas em volta de uma melancia com coroa e laço' }),
         el('p', {}, 'A sopa de agnoline conquistou todo mundo. A melancia coroada é sua!'),
-        el('p.premio', {}, icon('moeda'), `Você ganhou ${coins} moedas`),
+        ...this.prize(coins),
       ],
       buttons: [['Voltar para a fazenda', leave], ['Cozinhar de novo', again, true]],
     });
@@ -127,7 +132,7 @@ export class Dialogs {
       photo: ART.q_dourada, title: 'Rainha do Quiz!', color: 'noite', dismiss: leave,
       body: [
         el('p', {}, 'Dez perguntas, dez acertos! A Cabrita Dourada empresta a coroa dela para você.'),
-        el('p.premio', {}, icon('moeda'), `Você ganhou ${coins} moedas`),
+        ...this.prize(coins),
       ],
       buttons: [['Jogar de novo', again], ['Voltar para a fazenda', leave, true]],
     });
@@ -143,7 +148,7 @@ export class Dialogs {
         el('p', {}, complete ? `${names[0]} chegou! Todas as cabritinhas são suas e a fazenda ganhou bandeirinhas de festa.`
           : gifts.length ? `${names.length > 1 ? 'Elas entraram' : `${names[0]} entrou`} para a sua coleção!` : 'Todas as cabritinhas estão em casa. Muito bem!'),
         gifts.length && !complete ? el('p', {}, el('b', {}, `Coleção: ${n} de ${COLLECTION.length}`)) : null,
-        el('p.premio', {}, icon('moeda'), `Você ganhou ${coins} moedas`),
+        ...this.prize(coins),
       ].filter(Boolean),
       buttons: last ? [[n < COLLECTION.length ? 'Ganhar mais uma' : 'Jogar de novo', next], ['Ver a fazenda', leave, true]] : [['Próxima fase', next], ['Ver a fazenda', leave, true]],
     });
@@ -152,7 +157,7 @@ export class Dialogs {
   // Faixa que desce do alto quando uma medalha é conquistada. Some sozinha.
   medal(a, coins) {
     this.queue = (this.queue || Promise.resolve()).then(() => new Promise((next) => {
-      const box = el('div.faixa', { role: 'status' }, el('span.disco', {}, el('img', { src: ART[a.art], alt: '' })), el('span', {}, el('small', {}, `Nova medalha! Mais ${coins} moedas`), el('b', {}, a.name)));
+      const box = el('div.faixa', { role: 'status' }, el('span.disco', {}, el('img', { src: ART[a.art], alt: '' })), el('span', {}, el('small', {}, `Nova medalha! Mais ${coins} botões`), el('b', {}, a.name)));
       // Uma janela aberta fica por cima de tudo, então a faixa entra nela.
       (document.querySelector('dialog') || document.body).append(box);
       this.game.audio.coin();
@@ -163,7 +168,7 @@ export class Dialogs {
   confirmReset() {
     this.open({
       photo: ART.lorena_pensa, title: 'Começar do zero?',
-      body: [el('p', {}, 'As moedas, as cabritinhas, as medalhas e as roupas serão apagadas.')],
+      body: [el('p', {}, 'Os botões, as cabritinhas, as medalhas e as roupas serão apagados.')],
       buttons: [['Não, manter tudo'], ['Sim, apagar', () => { this.game.state.reset(); this.game.scenes.go('fazenda'); }, true]],
     });
   }

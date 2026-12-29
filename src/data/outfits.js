@@ -23,6 +23,11 @@ export function outfitViews(o, sizeOf) {
   const frente = view(`r_${o.id}`, 'frente', 1);
   return { frente, joia: frente, lado: view(`r_${o.id}_lado`, 'lado', 1), costas: view(`r_${o.id}_costas`, 'costas', 0) };
 }
+// No Quiz, a Lorena aparece atrás do púlpito. A roupa da fazenda tem o corpo separado e cinco rostos; o brinco é a referência do encaixe.
+export const QUIZ_FARM = {
+  body: 'lorena_tronco', px: 218, foot: [143, 325], neck: [143, 174], ear: [97, 140], zoom: 0.93,
+  heads: { sorri: ['rosto_sorri', 96, 184], ri: ['rosto_ri', 95, 181], oh: ['rosto_oh', 90, 179], pisca: ['rosto_pisca', 93, 181], uau: ['rosto_uau', 87, 186] },
+};
 export function outfitChef(o, sizeOf) {
   const art = `r_${o.id}_busto`, [w, h] = sizeOf(art);
   return { art, px: 172, bones: { foot: [w * 0.5, h], neck: [w * 0.5, h * 0.72], head: { below: h * 0.66 }, dome: [w * 0.56, h * 0.42, h * 0.3] } };

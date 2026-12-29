@@ -29,7 +29,7 @@ async function start() {
 
   game.scenes.register('captura', (_, phase) => new CaptureScene(game, phase, { onWin: winPhase, onLeave: () => game.scenes.go('fazenda') }));
 
-  // Guarda o resultado e entrega o prêmio. Repetir uma fase também rende moedas.
+  // Guarda o resultado e entrega o prêmio. Repetir uma fase também rende botões de roupa.
   function winPhase(i) {
     const { state } = game, { data } = state, p = PHASES[i], first = data.capturePhase <= i, coins = first ? p.coins : 5;
     const gifts = COLLECTION.map((g) => g.id).filter((id) => !data.collection.includes(id)).slice(0, first ? p.gift : 1);
@@ -79,7 +79,7 @@ async function start() {
     return game.scenes.go(a.scene);
   };
 
-  const hud = new GameHUD(game, { onProgress: () => dialogs.progress() });
+  const hud = new GameHUD(game, { onProgress: () => dialogs.progress('roupas') });
   const menu = new MainMenu(game, { photos, hud, onChoose: choose });
   // O botão voltar do celular fecha a janela aberta ou leva para a fazenda, em vez de sair do jogo.
   let away = false;

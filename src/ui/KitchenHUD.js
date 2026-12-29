@@ -78,13 +78,14 @@ export class KitchenHUD {
 
   note(k, value) { this.notes[k].textContent = value; this.notes[k].classList.add('deu'); }
 
-  verdict({ score, missing, wrong, bonus, passed }, buttons) {
+  verdict({ score, missing, wrong, bonus, passed, coins }, buttons) {
     const name = (i) => INGREDIENTS[i][0].toLowerCase();
     this.medal.classList.add(passed ? 'ouro' : 'quase');
     this.medal.lastChild.textContent = score;
     const lines = [
       missing.length ? `Faltou: ${list(missing.map(name))}.` : null, wrong.length ? `Sobrou: ${list(wrong.map(name))}.` : null,
       bonus ? 'Queridinho do povo: mais 1 ponto!' : null,
+      coins ? `Você ganhou ${coins} botões de roupa!` : null,
     ].filter(Boolean);
     this.foot.replaceChildren(
       el('p', {}, el('b', {}, passed ? 'Você passou de fase!' : 'Quase lá! Precisa de 9 ou 10.')),

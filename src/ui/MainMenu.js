@@ -25,9 +25,10 @@ export class MainMenu {
 
   drawHint() {
     const all = HOME_GOATS.length, n = HOME_GOATS.filter((g) => this.game.state.data.friends.includes(g.id)).length;
-    this.hint.textContent = n === 0 ? 'Toque numa cabritinha para fazer carinho'
-      : n < all ? `Carinho em ${n} de ${all} cabritinhas. ${all - n === 1 ? 'Falta uma!' : `Faltam ${all - n}!`}`
-        : OUTFITS.some((o) => !this.game.state.data.outfits.includes(o.id) && (o.need ? o.need(this.game.state.data) : o.price <= this.game.state.data.coins)) ? 'Tem roupa nova! Toque nas moedas para ver'
+    const d = this.game.state.data, news = OUTFITS.some((o) => !d.outfits.includes(o.id) && (o.need ? o.need(d) : o.price <= d.coins));
+    this.hint.textContent = news ? 'Já dá para ter roupa nova! Toque em Roupas'
+      : n === 0 ? 'Toque numa cabritinha para fazer carinho'
+        : n < all ? `Carinho em ${n} de ${all} cabritinhas. ${all - n === 1 ? 'Falta uma!' : `Faltam ${all - n}!`}`
           : 'Todas são suas amigas! Toque para brincar';
   }
 

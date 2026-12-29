@@ -18,7 +18,7 @@ export function icon(name) {
     jogar: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
     certo: '<path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="3.2"/>',
     cadeado: '<rect x="5" y="11" width="14" height="9.5" rx="2.4" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    moeda: '<circle cx="12" cy="12" r="9.4" fill="#ffc531" stroke="#b97708"/><path d="M9 14.2V10M12 15V9.4M15 14.2V10" stroke="#b97708"/><circle cx="9" cy="8.6" r=".9" fill="#b97708" stroke="none"/><circle cx="15" cy="8.6" r=".9" fill="#b97708" stroke="none"/>',
+    botao: '<circle cx="12" cy="12" r="10" fill="#e5398d" stroke="#7d1450" stroke-width="1.8"/><circle cx="12" cy="12" r="6.9" fill="#f763aa" stroke="#b3226d" stroke-width="1.3"/><g fill="#5c0d3a" stroke="none"><circle cx="9.8" cy="9.8" r="1.35"/><circle cx="14.2" cy="9.8" r="1.35"/><circle cx="9.8" cy="14.2" r="1.35"/><circle cx="14.2" cy="14.2" r="1.35"/></g>',
   };
   const span = el('span.icone', { ariaHidden: 'true' });
   span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${paths[name]}</svg>`;
