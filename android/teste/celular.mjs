@@ -11,7 +11,8 @@ const foto = (n) => writeFileSync(`${FOTOS}/${n}.png`, adb('exec-out', 'screenca
 const abrir = () => sh(`am start -W -n ${ID}/.Jogo`);
 const voltar = async () => { sh('input keyevent BACK'); await zzz(3); };
 const naFrente = () => /ResumedActivity.*com\.aventurasdalorena/.test(sh('dumpsys activity activities | grep -i ResumedActivity'));
-const erros = []; let falhas = 0, pagina;
+const diario = () => sh('logcat -d -t 3000 | grep -iE "lorena|chromium|DEBUG|lowmemory|killed|am_kill|libc|gone|render" | tail -60');
+let fechando = false; const erros = []; let falhas = 0, pagina;
 const confere = (nome, ok) => { console.log(`${ok ? 'ok   ' : 'FALHA'} ${nome}`); if (!ok) falhas++; };
 
 async function ate(f, s = 60) {
@@ -32,13 +33,14 @@ async function ligar() {
     if (m.method === 'Runtime.exceptionThrown') erros.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     espera.get(m.id)?.(m.result); espera.delete(m.id);
   };
-  const manda = (method, params = {}) => new Promise((r) => { espera.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); });
+  ws.onclose = () => { for (const r of espera.values()) r(undefined); espera.clear(); if (!fechando) { falhas++; console.log('FALHA a página caiu\n' + diario()); } };
+  const manda = (method, params = {}) => new Promise((r) => { if (ws.readyState !== 1) return r(undefined); espera.set(++n, r); ws.send(JSON.stringify({ id: n, method, params })); });
   await manda('Runtime.enable');
   pagina = async (expression) => (await manda('Runtime.evaluate', { expression, returnByValue: true }))?.result?.value;
   return ate(() => pagina('!!window.jogo && !!document.querySelector("#capa .jogar")'), 90);
 }
 const fazenda = () => pagina('!!document.querySelector("nav.atracoes")?.offsetParent');
-const reabrir = async () => { sh(`am force-stop ${ID}`); await zzz(1); abrir(); return ligar(); };
+const reabrir = async () => { fechando = true; sh(`am force-stop ${ID}`); await zzz(1); fechando = false; abrir(); return ligar(); };
 
 sh('settings put system font_scale 1.5');
 sh('cmd connectivity airplane-mode enable');
@@ -80,11 +82,11 @@ confere('volta para onde estava', naFrente() && (await fazenda()));
 
 await pagina('jogo.state.update({ coins: 77 })'); await zzz(6);
 confere('progresso continua depois de fechar', (await reabrir()) && (await pagina('jogo.state.data.coins')) === 77);
-adb('install', '-r', APK);
+fechando = true; adb('install', '-r', APK);
 confere('progresso continua depois de atualizar', (await reabrir()) && (await pagina('jogo.state.data.coins')) === 77);
 confere(`sem erros no jogo ${erros.join(' | ')}`, !erros.length);
 
-adb('install', '-r', FINAL); sh(`am force-stop ${ID}`); abrir(); await zzz(12); foto('7-versao-final');
+fechando = true; adb('install', '-r', FINAL); sh(`am force-stop ${ID}`); abrir(); await zzz(12); foto('7-versao-final');
 confere('versão final abre', naFrente());
 sh('input keyevent HOME'); sh('settings put system accelerometer_rotation 0; settings put system user_rotation 1'); abrir(); await zzz(6); foto('8-deitado');
 process.exit(falhas ? 1 : 0);
