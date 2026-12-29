@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">Aventuras da Lorena</string>
+    <color name="ceu">#58b7e6</color>
+    <style name="Jogo" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ceu</item>
+        <item name="android:statusBarColor">@color/ceu</item>
+        <item name="android:navigationBarColor">@color/ceu</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

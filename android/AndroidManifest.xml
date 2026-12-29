@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.aventurasdalorena.jogo">
+    <!-- Sem nenhuma permissão, nem a de internet: o jogo inteiro vai dentro do aplicativo. -->
+    <application
+        android:label="@string/nome"
+        android:icon="@mipmap/icone"
+        android:theme="@style/Jogo"
+        android:allowBackup="true"
+        android:appCategory="game">
+        <activity
+            android:name=".Jogo"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:enableOnBackInvokedCallback="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
